@@ -839,6 +839,135 @@
             }
         }
 
+        /* ========== HELP MODAL ========== */
+        .modal[hidden] {
+            display: none;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(4, 8, 16, 0.72);
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-panel {
+            position: relative;
+            width: min(640px, 100%);
+            max-height: min(84vh, 720px);
+            overflow: auto;
+            padding: 20px 24px 22px;
+            border: 1px solid var(--line-strong);
+            border-radius: 3px;
+            background: linear-gradient(165deg, #1e2a40 0%, #101a2c 100%);
+            box-shadow:
+                0 24px 70px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(168, 139, 74, 0.12);
+            color: var(--text);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(92, 74, 44, 0.5);
+        }
+
+        .modal-head h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+        }
+
+        .modal-head .icon-btn {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            font-size: 14px;
+        }
+
+        .modal-body h3 {
+            margin: 18px 0 6px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .modal-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .modal-body p {
+            margin: 0 0 8px;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .modal-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-body code {
+            padding: 1px 5px;
+            border: 1px solid rgba(168, 139, 74, 0.25);
+            border-radius: 2px;
+            background: rgba(0, 0, 0, 0.25);
+            color: var(--parchment);
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 12px;
+        }
+
+        .shortcut-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 18px;
+        }
+
+        .shortcut-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 5px 0;
+            border-bottom: 1px dashed rgba(92, 74, 44, 0.35);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .shortcut-row kbd {
+            padding: 2px 7px;
+            border: 1px solid rgba(168, 139, 74, 0.4);
+            border-radius: 3px;
+            background: rgba(0, 0, 0, 0.25);
+            color: var(--gold-bright);
+            font-family: inherit;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            .shortcut-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* Large-screen scaling */
         @media (min-width: 1930px) and (min-height: 1090px) {
             body {
@@ -912,6 +1041,7 @@
             <button type="button" id="newBtn" class="button ghost">New</button>
             <button type="button" id="saveProjectBtn" class="button ghost">Save</button>
             <button type="button" id="loadProjectBtn" class="button ghost">Open</button>
+            <button type="button" id="helpBtn" class="button ghost" title="Help">Help</button>
             <button type="button" id="exportBtn" class="button primary">Export PNG</button>
         </div>
     </header>
@@ -1044,6 +1174,41 @@
 
     <input id="projectInput" type="file" accept="application/json,.json" hidden>
     <div id="toast" class="toast" role="status"></div>
+
+    <div id="helpModal" class="modal" hidden>
+        <div class="modal-backdrop" data-close-help></div>
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+            <div class="modal-head">
+                <h2 id="helpTitle">Help</h2>
+                <button type="button" id="helpCloseBtn" class="icon-btn" aria-label="Close help">✕</button>
+            </div>
+            <div class="modal-body">
+                <h3>Save and Open</h3>
+                <p><strong>Save</strong> downloads a project file named <code>flag-project.json</code>. It keeps your canvas, palette and grid settings. <strong>Open</strong> loads a saved project file back into the editor. Use these to continue later or to share a design.</p>
+                <p><strong>Export PNG</strong> downloads the finished flag as <code>flag-WIDTHxHEIGHT.png</code>. The size is shown under Canvas &amp; export. Your browser puts downloads in its download folder. To add a flag to Project Seaborne, copy the PNG into your gallery folder, for example <code>Pictures\Seaborne\Flags</code> or <code>Pictures\Seaborne\Sails</code>.</p>
+                <p><strong>New</strong> starts a blank canvas. <strong>Undo</strong> and <strong>Redo</strong> step through recent changes.</p>
+
+                <h3>Import artwork</h3>
+                <p><strong>Choose image</strong> reads a picture from your computer (PNG, JPEG or WebP) and converts it to the current grid. This replaces the canvas. Image links and URLs are not supported yet; use a local file.</p>
+
+                <h3>Canvas &amp; export</h3>
+                <p><strong>Columns</strong> and <strong>Rows</strong> set the cell grid. <strong>Scale</strong> sets the pixel size of one cell in the exported PNG. The output size is shown at the bottom of that panel.</p>
+
+                <h3>Keyboard shortcuts</h3>
+                <div class="shortcut-grid">
+                    <div class="shortcut-row"><span>Pencil</span><kbd>B</kbd></div>
+                    <div class="shortcut-row"><span>Line</span><kbd>L</kbd></div>
+                    <div class="shortcut-row"><span>Rectangle</span><kbd>R</kbd></div>
+                    <div class="shortcut-row"><span>Circle</span><kbd>C</kbd></div>
+                    <div class="shortcut-row"><span>Fill</span><kbd>G</kbd></div>
+                    <div class="shortcut-row"><span>Color picker</span><kbd>I</kbd></div>
+                    <div class="shortcut-row"><span>Undo</span><kbd>Ctrl + Z</kbd></div>
+                    <div class="shortcut-row"><span>Redo</span><kbd>Ctrl + Y</kbd></div>
+                    <div class="shortcut-row"><span>Open this help</span><kbd>?</kbd></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <footer>
         Background aesthetic inspired by <a href="https://steamdb.info/app/5105390/" target="_blank" rel="noopener">Project Seaborne</a>
@@ -1665,6 +1830,21 @@
                 render();
             };
 
+            const helpModal = $('helpModal');
+            function openHelp() {
+                helpModal.hidden = false;
+                $('helpCloseBtn').focus();
+            }
+            function closeHelp() {
+                helpModal.hidden = true;
+                $('helpBtn').focus();
+            }
+            $('helpBtn').onclick = openHelp;
+            $('helpCloseBtn').onclick = closeHelp;
+            helpModal.addEventListener('click', e => {
+                if (e.target.dataset.closeHelp !== undefined) closeHelp();
+            });
+
             function importImage(file) {
                 const img = new Image();
                 const url = URL.createObjectURL(file);
@@ -1790,7 +1970,19 @@
             };
 
             document.addEventListener('keydown', e => {
+                if (!helpModal.hidden) {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeHelp();
+                    }
+                    return;
+                }
                 if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+                if (e.key === '?') {
+                    e.preventDefault();
+                    openHelp();
+                    return;
+                }
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                     e.preventDefault();
                     undo();
